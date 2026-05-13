@@ -1,0 +1,4 @@
+@echo off
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root expense_tracker -e "INSERT INTO expenses (title, amount, category, date_created) VALUES ('Grocery Shopping', 2500, 'Food', '2026-05-06'), ('Uber Ride', 450, 'Transport', '2026-05-05'), ('Medicine', 320, 'Health', '2026-05-04'), ('New Shirt', 1200, 'Shopping', '2026-05-03'), ('Movie Tickets', 600, 'Entertainment', '2026-05-02'), ('Electricity Bill', 1800, 'Utilities', '2026-05-01'), ('Coffee', 150, 'Food', '2026-05-01'), ('Petrol', 1000, 'Transport', '2026-04-30'), ('Doctor Visit', 500, 'Health', '2026-04-29'), ('Snacks', 200, 'Food', '2026-04-28');"
+echo Sample data inserted!
+pause

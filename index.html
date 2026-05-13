@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ExpenseFlow - Professional Expense Tracker</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-top">
+          <div class="logo">
+            <i class="lucide lucide-wallet"></i>
+            <span>ExpenseFlow</span>
+          </div>
+          <button class="theme-toggle" id="theme-toggle" title="Toggle theme" onclick="toggleTheme()">
+            <span class="icon-moon">🌙</span>
+            <span class="icon-sun">☀️</span>
+          </button>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="dashboard">
+          <i class="lucide lucide-layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-view="expenses">
+          <i class="lucide lucide-receipt"></i>
+          <span>All Expenses</span>
+        </a>
+        <a href="#" class="nav-item" data-view="analytics">
+          <i class="lucide lucide-pie-chart"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="#" class="nav-item" data-view="export">
+          <i class="lucide lucide-download"></i>
+          <span>Export</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button onclick="logout()" style="background:#ef4444;color:white;border:none;padding:10px 16px;border-radius:6px;font-weight:600;cursor:pointer;font-size:14px;width:100%;">Logout</button>
+        <div class="date-display" id="current-date"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Dashboard View -->
+      <div class="view active" id="view-dashboard">
+        <header class="content-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Track your spending at a glance</p>
+          </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card primary">
+            <div class="stat-icon"><i class="lucide lucide-indian-rupee"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Total Expenses</span>
+              <span class="stat-value" id="stat-total">₹0.00</span>
+            </div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-icon"><i class="lucide lucide-trending-up"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">This Month</span>
+              <span class="stat-value" id="stat-monthly">₹0.00</span>
+            </div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-icon"><i class="lucide lucide-calendar"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Today</span>
+              <span class="stat-value" id="stat-today">₹0.00</span>
+            </div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-icon"><i class="lucide lucide-tag"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Categories</span>
+              <span class="stat-value" id="stat-categories">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Add Section -->
+        <div class="quick-add-section">
+          <div class="section-header">
+            <h2><i class="lucide lucide-plus-circle"></i> Quick Add Expense</h2>
+          </div>
+          <form id="quick-expense-form" class="quick-form">
+            <div class="quick-form-row">
+              <div class="field">
+                <input type="text" id="quick-title" placeholder="What did you spend on?" required>
+              </div>
+              <div class="field small">
+                <input type="number" id="quick-amount" placeholder="Amount" min="0.01" step="0.01" required>
+              </div>
+              <div class="field">
+                <select id="quick-category" required>
+                  <option value="">Category</option>
+                  <option value="Food">🍔 Food</option>
+                  <option value="Transport">🚗 Transport</option>
+                  <option value="Health">💊 Health</option>
+                  <option value="Shopping">🛍️ Shopping</option>
+                  <option value="Entertainment">🎬 Entertainment</option>
+                  <option value="Utilities">💡 Utilities</option>
+                  <option value="Other">📦 Other</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="lucide lucide-plus"></i> Add
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="recent-section">
+          <div class="section-header">
+            <h2><i class="lucide lucide-clock"></i> Recent Transactions</h2>
+            <a href="#" class="view-all" data-view="expenses">View All →</a>
+          </div>
+          <div class="expense-list" id="recent-expenses">
+            <div class="empty-state">
+              <i class="lucide lucide-inbox"></i>
+              <p>No expenses recorded yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="category-section">
+          <div class="section-header">
+            <h2><i class="lucide lucide-pie-chart"></i> Spending by Category</h2>
+          </div>
+          <div class="category-breakdown" id="category-breakdown">
+            <div class="empty-state">
+              <i class="lucide lucide-chart-pie"></i>
+              <p>Add expenses to see breakdown</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Expenses View -->
+      <div class="view" id="view-expenses">
+        <header class="content-header">
+          <div>
+            <h1>All Expenses</h1>
+            <p class="subtitle">Manage your expense records</p>
+          </div>
+        </header>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+          <div class="search-box">
+            <i class="lucide lucide-search"></i>
+            <input type="text" id="search-input" placeholder="Search expenses...">
+          </div>
+          <div class="filter-group">
+            <div class="field">
+              <label>From</label>
+              <input type="date" id="filter-date-from">
+            </div>
+            <div class="field">
+              <label>To</label>
+              <input type="date" id="filter-date-to">
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select id="filter-category">
+                <option value="">All Categories</option>
+                <option value="Food">🍔 Food</option>
+                <option value="Transport">🚗 Transport</option>
+                <option value="Health">💊 Health</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Entertainment">🎬 Entertainment</option>
+                <option value="Utilities">💡 Utilities</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <button class="btn btn-outline" id="apply-filters">
+              <i class="lucide lucide-filter"></i> Apply
+            </button>
+            <button class="btn btn-ghost" id="clear-filters">
+              <i class="lucide lucide-x"></i> Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="results-summary">
+          <span id="results-count">0</span> expenses found
+          <span class="results-total">| Total: <strong id="filtered-total">₹0.00</strong></span>
+        </div>
+
+        <!-- Expenses Table -->
+        <div class="card">
+          <div class="table-wrap">
+            <table class="expenses-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="select-all"></th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expense-tbody">
+                <tr class="empty-row"><td colspan="6">Loading expenses...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="table-footer" style="display:none;">
+            <button class="btn btn-danger-outline" id="delete-selected">
+              <i class="lucide lucide-trash-2"></i> Delete Selected
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics View -->
+      <div class="view" id="view-analytics">
+        <header class="content-header">
+          <div>
+            <h1>Analytics</h1>
+            <p class="subtitle">Insights into your spending habits</p>
+          </div>
+          <div class="period-selector">
+            <button class="period-btn active" data-period="week">Week</button>
+            <button class="period-btn" data-period="month">Month</button>
+            <button class="period-btn" data-period="year">Year</button>
+            <button class="period-btn" data-period="all">All Time</button>
+          </div>
+        </header>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Category Distribution</h3>
+            <div class="chart-container" id="category-chart">
+              <div class="chart-placeholder">
+                <i class="lucide lucide-pie-chart"></i>
+                <p>Add expenses to see chart</p>
+              </div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Daily Spending Trend</h3>
+            <div class="chart-container" id="trend-chart">
+              <div class="chart-placeholder">
+                <i class="lucide lucide-trending-up"></i>
+                <p>Add expenses to see trends</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Expenses -->
+        <div class="top-section">
+          <h3><i class="lucide lucide-star"></i> Top Expenses</h3>
+          <div class="top-expenses-list" id="top-expenses">
+            <div class="empty-state">
+              <i class="lucide lucide-trophy"></i>
+              <p>No expenses to rank yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Comparison -->
+        <div class="monthly-comparison">
+          <h3><i class="lucide lucide-calendar-check"></i> Monthly Summary</h3>
+          <div class="comparison-grid" id="monthly-summary">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Export View -->
+      <div class="view" id="view-export">
+        <header class="content-header">
+          <div>
+            <h1>Export Data</h1>
+            <p class="subtitle">Download your expense data in various formats</p>
+          </div>
+        </header>
+
+        <div class="export-options">
+          <div class="export-card" id="export-csv">
+            <div class="export-icon"><i class="lucide lucide-file-text"></i></div>
+            <div class="export-info">
+              <h3>CSV Format</h3>
+              <p>Compatible with Excel, Google Sheets</p>
+            </div>
+            <button class="btn btn-primary">
+              <i class="lucide lucide-download"></i> Download CSV
+            </button>
+          </div>
+          <div class="export-card" id="export-json">
+            <div class="export-icon"><i class="lucide lucide-code"></i></div>
+            <div class="export-info">
+              <h3>JSON Format</h3>
+              <p>For developers and data backup</p>
+            </div>
+            <button class="btn btn-outline">
+              <i class="lucide lucide-download"></i> Download JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="export-summary card">
+          <h3><i class="lucide lucide-info"></i> Export Summary</h3>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">Total Records</span>
+              <span class="summary-value" id="export-count">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Date Range</span>
+              <span class="summary-value" id="export-range">-</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Categories Used</span>
+              <span class="summary-value" id="export-categories">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Total Amount</span>
+              <span class="summary-value" id="export-total">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="lucide lucide-edit-2"></i> Edit Expense</h2>
+        <button class="modal-close" id="close-edit-modal">
+          <i class="lucide lucide-x"></i>
+        </button>
+      </div>
+      <form id="edit-expense-form">
+        <input type="hidden" id="edit-id">
+        <div class="field">
+          <label for="edit-title">Title</label>
+          <input type="text" id="edit-title" required>
+        </div>
+        <div class="field">
+          <label for="edit-amount">Amount (₹)</label>
+          <input type="number" id="edit-amount" min="0.01" step="0.01" required>
+        </div>
+        <div class="field">
+          <label for="edit-category">Category</label>
+          <select id="edit-category" required>
+            <option value="Food">🍔 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Health">💊 Health</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Utilities">💡 Utilities</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="edit-date">Date</label>
+          <input type="date" id="edit-date" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-edit">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="lucide lucide-check"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Global functions -->
+  <script>
+    function toggleTheme() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        html.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+    
+    // Initialize theme on page load
+    (function() {
+      var savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+    
+    // Authentication check
+    async function checkAuth() {
+      try {
+        var res = await fetch('auth.php?action=verify');
+        var data = await res.json();
+        if (!data.authenticated) {
+          window.location.href = 'login.html';
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error('Auth check failed:', e);
+        window.location.href = 'login.html';
+        return false;
+      }
+    }
+    
+    async function logout() {
+      try {
+        await fetch('auth.php', {
+          method: 'POST',
+          body: new URLSearchParams({ action: 'logout' })
+        });
+      } catch (e) {}
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+    
+    // Check authentication on load - if fail, redirect to login
+    checkAuth();
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>
